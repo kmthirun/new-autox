@@ -18,6 +18,7 @@ import { VehicleOwnerRegistration } from './components/VehicleOwnerRegistration'
 import { MaterialSupplierRegistration } from './components/MaterialSupplierRegistration';
 import { VirtualDashboard } from './components/VirtualDashboard';
 import { VehicleManagementPage } from './components/VehicleManagementPage';
+import { MaterialManagementPage } from './components/MaterialManagementPage';
 import { User, Partner } from './types';
 
 type ViewType = 'home' | 'vehicles' | 'materials' | 'about' | 'contact' | 'signup' | 'dashboard' | 'profile' | 'confirmation' | 'services' | 'vehicle-listing' | 'material-listing' | 'vehicle-details' | 'vehicle-management';
@@ -431,22 +432,41 @@ function App() {
         );
       case 'vehicle-management':
         return partner ? (
-          <VehicleManagementPage
-            partner={partner}
-            onUpdatePartner={handleUpdatePartner}
-            onLogout={handleLogout}
-            onNavigate={(page) => {
-              if (page === 'home') {
-                setCurrentView('services');
-              } else if (page === 'about') {
-                setCurrentView('about');
-              } else if (page === 'profile') {
-                setCurrentView('profile');
-              } else {
-                setCurrentView('vehicle-management');
-              }
-            }}
-          />
+          partner.type === 'vehicle_owner' ? (
+            <VehicleManagementPage
+              partner={partner}
+              onUpdatePartner={handleUpdatePartner}
+              onLogout={handleLogout}
+              onNavigate={(page) => {
+                if (page === 'home') {
+                  setCurrentView('services');
+                } else if (page === 'about') {
+                  setCurrentView('about');
+                } else if (page === 'profile') {
+                  setCurrentView('profile');
+                } else {
+                  setCurrentView('vehicle-management');
+                }
+              }}
+            />
+          ) : (
+            <MaterialManagementPage
+              partner={partner}
+              onUpdatePartner={handleUpdatePartner}
+              onLogout={handleLogout}
+              onNavigate={(page) => {
+                if (page === 'home') {
+                  setCurrentView('services');
+                } else if (page === 'about') {
+                  setCurrentView('about');
+                } else if (page === 'profile') {
+                  setCurrentView('profile');
+                } else {
+                  setCurrentView('vehicle-management');
+                }
+              }}
+            />
+          )
         ) : (
           <HomePage onLogin={() => setShowAuthModal(true)} onSignUp={() => setCurrentView('signup')} />
         );

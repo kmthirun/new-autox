@@ -22,41 +22,6 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onLogin }
 
   if (!isOpen) return null;
 
-  // Mock user database for demonstration
-  const mockUsers = [
-    {
-      id: '1',
-      name: 'John Consumer',
-      email: 'john@consumer.com',
-      phone: '+94 76 1111111',
-      role: 'consumer' as const,
-      password: 'password123'
-    },
-    {
-      id: '2',
-      name: 'Mike Vehicle Owner',
-      email: 'mike@vehicles.com',
-      phone: '+94 76 2222222',
-      role: 'vehicle_owner' as const,
-      password: 'password123'
-    },
-    {
-      id: '3',
-      name: 'Sarah Material Supplier',
-      email: 'sarah@materials.com',
-      phone: '+94 76 3333333',
-      role: 'material_supplier' as const,
-      password: 'password123'
-    },
-    {
-      id: '4',
-      name: 'Admin User',
-      email: 'admin@autox.lk',
-      phone: '+94 76 4444444',
-      role: 'admin' as const,
-      password: 'admin123'
-    }
-  ];
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
@@ -68,13 +33,6 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onLogin }
       
       if (isSignUp) {
         // Handle sign up
-        const existingUser = mockUsers.find(u => u.email.toLowerCase() === formData.email.toLowerCase());
-        if (existingUser) {
-          setError('An account with this email already exists. Please sign in instead.');
-          setIsLoading(false);
-          return;
-        }
-        
         // Create new user (default to consumer role)
         const newUser: User = {
           id: Date.now().toString(),
@@ -90,24 +48,30 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onLogin }
         setFormData({ name: '', email: '', phone: '', password: '' });
       } else {
         // Handle sign in - identify user by email
-        const user = mockUsers.find(u => 
-          u.email.toLowerCase() === formData.email.toLowerCase() && 
-          u.password === formData.password
-        );
+        // For demo purposes, create user based on email pattern
+        let role: 'consumer' | 'vehicle_owner' | 'material_supplier' | 'admin' = 'consumer';
+        let name = 'User';
         
-        if (!user) {
-          setError('Invalid email or password. Please check your credentials and try again.');
-          setIsLoading(false);
-          return;
+        if (formData.email.includes('admin')) {
+          role = 'admin';
+          name = 'Admin User';
+        } else if (formData.email.includes('vehicle') || formData.email.includes('owner')) {
+          role = 'vehicle_owner';
+          name = 'Vehicle Owner';
+        } else if (formData.email.includes('material') || formData.email.includes('supplier')) {
+          role = 'material_supplier';
+          name = 'Material Supplier';
+        } else {
+          role = 'consumer';
+          name = formData.email.split('@')[0].replace(/[^a-zA-Z]/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
         }
         
-        // Create authenticated user object
         const authenticatedUser: User = {
-          id: user.id,
-          name: user.name,
-          email: user.email,
-          phone: user.phone,
-          role: user.role,
+          id: Date.now().toString(),
+          name: name,
+          email: formData.email,
+          phone: '+94 76 1098385',
+          role: role,
           isAuthenticated: true
         };
         
@@ -156,19 +120,6 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onLogin }
             }
           </p>
         </div>
-
-        {/* Demo Accounts Info */}
-        {!isSignUp && (
-          <div className="mb-6 p-4 bg-blue-50 border border-blue-200 rounded-xl">
-            <h4 className="font-semibold text-blue-900 mb-2">Demo Accounts:</h4>
-            <div className="text-xs text-blue-700 space-y-1">
-              <div>Consumer: john@consumer.com / password123</div>
-              <div>Vehicle Owner: mike@vehicles.com / password123</div>
-              <div>Material Supplier: sarah@materials.com / password123</div>
-              <div>Admin: admin@autox.lk / admin123</div>
-            </div>
-          </div>
-        )}
 
         {/* Error Message */}
         {error && (
